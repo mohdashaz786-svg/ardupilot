@@ -1103,7 +1103,20 @@ bool Compass::_have_i2c_driver(uint8_t bus, uint8_t address) const
         CHECK_UNREG_LIMIT_RETURN; \
     } while (0)
 
+#ifdef HAL_I2C_INTERNAL_DEVICE_LIST
+static bool is_i2c_device_internal(uint8_t bus, uint8_t address) {
+    struct AP_HAL::Device::DeviceStructure i2c_devlist[] HAL_I2C_INTERNAL_DEVICE_LIST;
+    for (auto &i2c_device : i2c_devlist) {
+        if (i2c_device.address == address and i2c_device.bus == bus) {
+            return true;
+        }
+    }
+    return false;
+}
+#define GET_I2C_DEVICE(bus, address) _have_i2c_driver(bus, address) || is_i2c_device_internal(bus, address)?nullptr:hal.i2c_mgr->get_device(bus, address)
+#else
 #define GET_I2C_DEVICE(bus, address) _have_i2c_driver(bus, address)?nullptr:hal.i2c_mgr->get_device(bus, address)
+#endif
 
 /*
   look for compasses on external i2c buses
@@ -1380,6 +1393,9 @@ void Compass::_probe_external_i2c_compasses(void)
 #endif
 #endif // AP_COMPASS_BMM350_ENABLED
 }
+
+#undef GET_I2C_DEVICE
+#define GET_I2C_DEVICE(bus, address) _have_i2c_driver(bus, address)?nullptr:hal.i2c_mgr->get_device(bus, address)
 
 /*
   detect available backends for this board

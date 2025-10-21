@@ -456,7 +456,10 @@ void AP_CRSF_Telem::adjust_packet_weight(bool queue_empty)
     bool expired = (now_ms - _custom_telem.params_mode_start_ms) > 5000;
     if (!_custom_telem.params_mode_active
         && ((_pending_request.frame_type > 0 && _pending_request.frame_type != AP_RCProtocol_CRSF::CRSF_FRAMETYPE_PARAM_DEVICE_INFO)
-            || !ready_params.is_empty())
+#if AP_CRSF_SCRIPTING_ENABLED
+            || !ready_params.is_empty()
+#endif
+        )
         && !hal.util->get_soft_armed()) {
         // fast window start
         _custom_telem.params_mode_start_ms = now_ms;

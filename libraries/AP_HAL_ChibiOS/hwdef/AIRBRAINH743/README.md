@@ -1,17 +1,25 @@
 
 # AIRBRAINH743 Flight Controller
 
-The AIRBRAINH743 is a flight controller designed and produced by [AIRBRAINH743].
+The AIRBRAINH743 is a flight controller designed and produced by Gear Up.
 
 ## Features
 
  - MCU - STM32H743xx 32-bit processor running at 480 MHz
- - IMU1 - Invensensev3
- - Barometer - DPS310
+ - IMU - Invensense ICM-42688-P
+ - Barometer - DPS368
  - Magnetometer - LIS2MDL
- - flash-based logging
+ - 128 Mbytes flash-based logging
+ - Battery input voltage: 3S-10S
+ - BEC 5V 2A
+ - BEC 10V 2.5A
  - 7x UARTs
  - 9x PWM Outputs (8 Motor Output, 1 LED)
+
+ ## Pinout
+ 
+ ![AIRBRAINH743 Board Top](pinoutTop.png "AIRBRAINH743 Top")
+ ![AIRBRAINH743 Board Bottom](pinoutBottom.png "AIRBRAINH743 Bottom")
 
 ## UART Mapping
 

@@ -73,6 +73,9 @@ bool RC_Channels_Rover::has_valid_input() const
     if (in_rc_failsafe()) {
         return false;
     }
+    if (!rc().has_ever_seen_rc_input()) {
+        return false;
+    }
     return true;
 }
 

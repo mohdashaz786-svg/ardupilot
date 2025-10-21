@@ -30,6 +30,9 @@ bool RC_Channels_Plane::has_valid_input() const
     if (plane.failsafe.throttle_counter != 0) {
         return false;
     }
+    if (!rc().has_ever_seen_rc_input()) {
+        return false;
+    }
     return true;
 }
 

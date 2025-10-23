@@ -850,13 +850,14 @@ void AP_CRSF_Telem::process_param_read_frame(ParameterSettingsReadFrame* read_fr
 
 void AP_CRSF_Telem::process_pending_requests()
 {
+#if AP_CRSF_SCRIPTING_ENABLED
     // handle SCRIPTED parameter requests first, as they are now self-contained
     if (calc_scripted_parameter()) {
         // scripted request was popped from outbound_params and handled.
         _custom_telem.params_mode_start_ms = AP_HAL::millis();
         return;
     }
-
+#endif
     // handle general parameter requests
     switch (_pending_request.frame_type) {
     // construct a response to a ping frame

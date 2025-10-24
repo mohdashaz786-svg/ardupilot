@@ -268,7 +268,6 @@ public:
     void clear_menus();
     bool process_scripted_param_write(ParameterSettingsWriteFrame* write, uint8_t length);
     bool process_scripted_param_read(ParameterSettingsReadFrame* read);
-    void send_response(const ScriptedParameterWrite& spw);
     void dump_menu_structure();
 
     // public API called from lua

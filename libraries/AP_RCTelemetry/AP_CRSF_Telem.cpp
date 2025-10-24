@@ -1755,7 +1755,7 @@ uint8_t AP_CRSF_Telem::get_menu_event(uint8_t menu_events, uint8_t& param_id, Sc
     if (inbound_params.pop(spw)) {
         // not listening for the event, send a response directly
         if ((spw.type & menu_events) == 0) {
-            send_response(spw);
+            ready_params.push(spw);
             return 0;
         }
         switch (spw.type) {
@@ -1880,22 +1880,11 @@ bool AP_CRSF_Telem::send_response()
 
     ScriptedParameterWrite spw;
     if (outbound_params.pop(spw)) {
-        send_response(spw);
-        // respond with parameter entry
+        // Update the object in the queue with the new data
+        ready_params.push(spw);
         return true;
     }
     return false;
-}
-
-void AP_CRSF_Telem::send_response(const ScriptedParameterWrite& spw)
-{
-    _param_request.origin = spw.origin;
-    _param_request.destination = spw.destination;
-    _param_request.param_num = spw.param_num;
-    _param_request.param_chunk = 0;
-    _pending_request.frame_type = (spw.type == ScriptedParameterEvents::PARAMETER_READ) ?
-            AP_RCProtocol_CRSF::CRSF_FRAMETYPE_PARAMETER_READ
-            : AP_RCProtocol_CRSF::CRSF_FRAMETYPE_PARAMETER_WRITE;
 }
 
 AP_CRSF_Telem::ScriptedParameter* AP_CRSF_Telem::ScriptedMenu::find_parameter(uint8_t param_num)

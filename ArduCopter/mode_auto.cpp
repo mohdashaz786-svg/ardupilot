@@ -515,10 +515,11 @@ void ModeAuto::circle_movetoedge_start(const Location &circle_center, float radi
 
     // check our distance from edge of circle
     Vector3p circle_edge_neu_m;
-    float dist_to_edge_m;
-    copter.circle_nav->get_closest_point_on_circle_NEU_m(circle_edge_neu_m, dist_to_edge_m);
+    float dist_to_circle_centre_m;
+    copter.circle_nav->get_closest_point_on_circle_NEU_m(circle_edge_neu_m, dist_to_circle_centre_m);
 
     // if more than 3m then fly to edge
+    const float dist_to_edge_m = fabsf(radius_m - dist_to_circle_centre_m);
     if (dist_to_edge_m > 3.0) {
         // convert circle_edge_neu_m to Location
         Location circle_edge(circle_edge_neu_m * 100.0, Location::AltFrame::ABOVE_ORIGIN);

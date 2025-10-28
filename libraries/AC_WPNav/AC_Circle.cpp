@@ -306,7 +306,7 @@ void AC_Circle::get_closest_point_on_circle_NEU_m(Vector3p& result_neu_m, float&
 
     // Compute vector from stopping point to the circle center
     Vector3f vec_to_center_neu_m = (stopping_point_neu_m - _center_neu_m).tofloat();
-    dist_m = vec_to_center_neu_m.length();
+    dist_m = vec_to_center_neu_m.xy().length();
 
     // Return circle center if radius is zero (vehicle orbits in place)
     if (!is_positive(_radius_m)) {

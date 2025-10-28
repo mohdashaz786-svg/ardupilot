@@ -110,35 +110,40 @@ void AP_ExternalAHRS::init(void)
 #if AP_EXTERNAL_AHRS_VECTORNAV_ENABLED
     case DevType::VecNav:
         backend = NEW_NOTHROW AP_ExternalAHRS_VectorNav(this, state);
+        pkt.TempCalibration = IsNotTempCalibrated;
         return;
 #endif
 
 #if AP_EXTERNAL_AHRS_MICROSTRAIN5_ENABLED
     case DevType::MicroStrain5:
         backend = NEW_NOTHROW AP_ExternalAHRS_MicroStrain5(this, state);
+        pkt.TempCalibration = IsNotTempCalibrated;
         return;
 #endif
 
 #if AP_EXTERNAL_AHRS_MICROSTRAIN7_ENABLED
     case DevType::MicroStrain7:
         backend = NEW_NOTHROW AP_ExternalAHRS_MicroStrain7(this, state);
+        pkt.TempCalibration = IsTempCalibrated;
         return;
 #endif
 
 #if AP_EXTERNAL_AHRS_INERTIALLABS_ENABLED
     case DevType::InertialLabs:
         backend = NEW_NOTHROW AP_ExternalAHRS_InertialLabs(this, state);
+        pkt.TempCalibration = IsNotTempCalibrated;
         return;
 #endif
 
 #if AP_EXTERNAL_AHRS_SBG_ENABLED
     case DevType::SBG:
         backend = NEW_NOTHROW AP_ExternalAHRS_SBG(this, state);
+        pkt.TempCalibration = IsNotTempCalibrated;
         return;
 #endif // AP_EXTERNAL_AHRS_SBG_ENABLED
 
     }
-
+    pkt.TempCalibration = DoesntProvideTemp;
     GCS_SEND_TEXT(MAV_SEVERITY_INFO, "Unsupported ExternalAHRS type %u", unsigned(devtype));
 }
 

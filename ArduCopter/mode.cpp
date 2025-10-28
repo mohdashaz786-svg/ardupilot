@@ -414,6 +414,9 @@ void Copter::update_flight_mode()
 #endif
     attitude_control->landed_gain_reduction(copter.ap.land_complete); // Adjust gains when landed to attenuate ground oscillation
 
+    // set ekf reset handling method
+    pos_control->set_reset_handling_method(flightmode->handle_ekf_reset_smoothly() ? AC_PosControl::EKFResetMethod::SlewTarget : AC_PosControl::EKFResetMethod::ResetTarget);
+
     flightmode->run();
 }
 

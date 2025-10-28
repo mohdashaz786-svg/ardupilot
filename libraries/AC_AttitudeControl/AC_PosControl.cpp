@@ -137,7 +137,7 @@ const AP_Param::GroupInfo AC_PosControl::var_info[] = {
     // @Range: 0 100
     // @Units: Hz
     // @User: Advanced
-    AP_SUBGROUPINFO(_pid_vel_u_cm, "_VELZ_", 3, AC_PosControl, AC_PID_Basic),
+    AP_SUBGROUPINFO(_pid_vel_u_m, "_VELZ_", 3, AC_PosControl, AC_PID_Basic),
 
     // @Param: _ACCZ_P
     // @DisplayName: Acceleration (vertical) controller P gain
@@ -286,7 +286,7 @@ const AP_Param::GroupInfo AC_PosControl::var_info[] = {
     // @Range: 0 6
     // @Increment: 0.01
     // @User: Advanced
-    AP_SUBGROUPINFO(_pid_vel_ne_cm, "_VELXY_", 6, AC_PosControl, AC_PID_2D),
+    AP_SUBGROUPINFO(_pid_vel_ne_m, "_VELXY_", 6, AC_PosControl, AC_PID_2D),
 
     // @Param: _ANGLE_MAX
     // @DisplayName: Position Control Angle Max
@@ -330,8 +330,8 @@ AC_PosControl::AC_PosControl(AP_AHRS_View& ahrs, const AP_Motors& motors, AC_Att
     _attitude_control(attitude_control),
     _p_pos_ne_m(POSCONTROL_POS_XY_P),
     _p_pos_u_m(POSCONTROL_POS_Z_P),
-    _pid_vel_ne_cm(POSCONTROL_VEL_XY_P, POSCONTROL_VEL_XY_I, POSCONTROL_VEL_XY_D, 0.0f, POSCONTROL_VEL_XY_IMAX, POSCONTROL_VEL_XY_FILT_HZ, POSCONTROL_VEL_XY_FILT_D_HZ),
-    _pid_vel_u_cm(POSCONTROL_VEL_Z_P, 0.0f, 0.0f, 0.0f, POSCONTROL_VEL_Z_IMAX, POSCONTROL_VEL_Z_FILT_HZ, POSCONTROL_VEL_Z_FILT_D_HZ),
+    _pid_vel_ne_m(POSCONTROL_VEL_XY_P, POSCONTROL_VEL_XY_I, POSCONTROL_VEL_XY_D, 0.0f, POSCONTROL_VEL_XY_IMAX, POSCONTROL_VEL_XY_FILT_HZ, POSCONTROL_VEL_XY_FILT_D_HZ),
+    _pid_vel_u_m(POSCONTROL_VEL_Z_P, 0.0f, 0.0f, 0.0f, POSCONTROL_VEL_Z_IMAX, POSCONTROL_VEL_Z_FILT_HZ, POSCONTROL_VEL_Z_FILT_D_HZ),
     _pid_accel_u_cm_to_kt(POSCONTROL_ACC_Z_P, POSCONTROL_ACC_Z_I, POSCONTROL_ACC_Z_D, 0.0f, POSCONTROL_ACC_Z_IMAX, 0.0f, POSCONTROL_ACC_Z_FILT_HZ, 0.0f),
     _vel_max_ne_ms(POSCONTROL_SPEED_MS),
     _vel_max_up_ms(POSCONTROL_SPEED_UP_MS),
@@ -366,10 +366,10 @@ void AC_PosControl::input_pos_NEU_m(const Vector3p& pos_neu_m, float pos_terrain
     const float accel_max_u_mss = _accel_max_u_mss * overspeed_gain;
     const float jerk_max_u_msss = _jerk_max_u_msss * overspeed_gain;
 
-    update_pos_vel_accel_xy(_pos_desired_neu_m.xy(), _vel_desired_neu_ms.xy(), _accel_desired_neu_mss.xy(), _dt_s, _limit_vector_neu.xy(), _p_pos_ne_m.get_error(), _pid_vel_ne_cm.get_error());
+    update_pos_vel_accel_xy(_pos_desired_neu_m.xy(), _vel_desired_neu_ms.xy(), _accel_desired_neu_mss.xy(), _dt_s, _limit_vector_neu.xy(), _p_pos_ne_m.get_error(), _pid_vel_ne_m.get_error());
 
     // adjust desired altitude if motors have not hit their limits
-    update_pos_vel_accel(_pos_desired_neu_m.z, _vel_desired_neu_ms.z, _accel_desired_neu_mss.z, _dt_s, _limit_vector_neu.z, _p_pos_u_m.get_error(), _pid_vel_u_cm.get_error());
+    update_pos_vel_accel(_pos_desired_neu_m.z, _vel_desired_neu_ms.z, _accel_desired_neu_mss.z, _dt_s, _limit_vector_neu.z, _p_pos_u_m.get_error(), _pid_vel_u_m.get_error());
 
     // calculate the horizontal and vertical velocity limits to travel directly to the destination defined by pos_ne_m
     float vel_max_ne_ms = 0.0f;
@@ -540,10 +540,10 @@ void AC_PosControl::init_NE_controller()
     _accel_target_neu_mss.xy().limit_length(accel_max_mss);
 
     // initialise I terms from lean angles
-    _pid_vel_ne_cm.reset_filter();
+    _pid_vel_ne_m.reset_filter();
     // initialise the I term to (_accel_target_neu_mss - _accel_desired_neu_mss)
     // _accel_desired_neu_mss is zero and can be removed from the equation
-    _pid_vel_ne_cm.set_integrator((_accel_target_neu_mss.xy() - _vel_target_neu_ms.xy() * _pid_vel_ne_cm.ff()) * 100.0);
+    _pid_vel_ne_m.set_integrator((_accel_target_neu_mss.xy() - _vel_target_neu_ms.xy() * _pid_vel_ne_m.ff()) * 100.0);
 
     // initialise ekf xy reset handler
     init_ekf_NE_reset();
@@ -557,7 +557,7 @@ void AC_PosControl::init_NE_controller()
 // Constraints: max acceleration and jerk set via set_max_speed_accel_NE_m().
 void AC_PosControl::input_accel_NE_m(const Vector3f& accel_neu_mss)
 {
-    update_pos_vel_accel_xy(_pos_desired_neu_m.xy(), _vel_desired_neu_ms.xy(), _accel_desired_neu_mss.xy(), _dt_s, _limit_vector_neu.xy(), _p_pos_ne_m.get_error(), _pid_vel_ne_cm.get_error());
+    update_pos_vel_accel_xy(_pos_desired_neu_m.xy(), _vel_desired_neu_ms.xy(), _accel_desired_neu_mss.xy(), _dt_s, _limit_vector_neu.xy(), _p_pos_ne_m.get_error(), _pid_vel_ne_m.get_error());
     shape_accel_xy(accel_neu_mss.xy(), _accel_desired_neu_mss.xy(), _jerk_max_ne_msss, _dt_s);
 }
 
@@ -575,7 +575,7 @@ void AC_PosControl::input_vel_accel_NE_cm(Vector2f& vel_ne_cms, const Vector2f& 
 // If `limit_output` is true, applies limits to total command (desired + correction).
 void AC_PosControl::input_vel_accel_NE_m(Vector2f& vel_ne_ms, const Vector2f& accel_ne_mss, bool limit_output)
 {
-    update_pos_vel_accel_xy(_pos_desired_neu_m.xy(), _vel_desired_neu_ms.xy(), _accel_desired_neu_mss.xy(), _dt_s, _limit_vector_neu.xy(), _p_pos_ne_m.get_error(), _pid_vel_ne_cm.get_error());
+    update_pos_vel_accel_xy(_pos_desired_neu_m.xy(), _vel_desired_neu_ms.xy(), _accel_desired_neu_mss.xy(), _dt_s, _limit_vector_neu.xy(), _p_pos_ne_m.get_error(), _pid_vel_ne_m.get_error());
 
     shape_vel_accel_xy(vel_ne_ms, accel_ne_mss, _vel_desired_neu_ms.xy(), _accel_desired_neu_mss.xy(),
         _accel_max_ne_mss, _jerk_max_ne_msss, _dt_s, limit_output);
@@ -599,7 +599,7 @@ void AC_PosControl::input_pos_vel_accel_NE_cm(Vector2p& pos_ne_cm, Vector2f& vel
 // If `limit_output` is true, limits apply to full command (desired + correction).
 void AC_PosControl::input_pos_vel_accel_NE_m(Vector2p& pos_ne_m, Vector2f& vel_ne_ms, const Vector2f& accel_ne_mss, bool limit_output)
 {
-    update_pos_vel_accel_xy(_pos_desired_neu_m.xy(), _vel_desired_neu_ms.xy(), _accel_desired_neu_mss.xy(), _dt_s, _limit_vector_neu.xy(), _p_pos_ne_m.get_error(), _pid_vel_ne_cm.get_error());
+    update_pos_vel_accel_xy(_pos_desired_neu_m.xy(), _vel_desired_neu_ms.xy(), _accel_desired_neu_mss.xy(), _dt_s, _limit_vector_neu.xy(), _p_pos_ne_m.get_error(), _pid_vel_ne_m.get_error());
 
     shape_pos_vel_accel_xy(pos_ne_m, vel_ne_ms, accel_ne_mss, _pos_desired_neu_m.xy(), _vel_desired_neu_ms.xy(), _accel_desired_neu_mss.xy(),
                            _vel_max_ne_ms, _accel_max_ne_mss, _jerk_max_ne_msss, _dt_s, limit_output);
@@ -621,7 +621,7 @@ void AC_PosControl::update_offsets_NE()
 
     // Advance offset target kinematic state (position, velocity, accel)
     update_pos_vel_accel_xy(_pos_offset_target_neu_m.xy(), _vel_offset_target_neu_ms.xy(), _accel_offset_target_neu_mss.xy(), _dt_s, Vector2f(), Vector2f(), Vector2f());
-    update_pos_vel_accel_xy(_pos_offset_neu_m.xy(), _vel_offset_neu_ms.xy(), _accel_offset_neu_mss.xy(), _dt_s, _limit_vector_neu.xy(), _p_pos_ne_m.get_error(), _pid_vel_ne_cm.get_error());
+    update_pos_vel_accel_xy(_pos_offset_neu_m.xy(), _vel_offset_neu_ms.xy(), _accel_offset_neu_mss.xy(), _dt_s, _limit_vector_neu.xy(), _p_pos_ne_m.get_error(), _pid_vel_ne_m.get_error());
 
     // Shape the offset path from current to target using jerk-limited smoothing
     shape_pos_vel_accel_xy(_pos_offset_target_neu_m.xy(), _vel_offset_target_neu_ms.xy(), _accel_offset_target_neu_mss.xy(),
@@ -648,8 +648,8 @@ void AC_PosControl::stop_vel_NE_stabilisation()
     _vel_desired_neu_ms.xy() = _vel_target_neu_ms.xy() - _vel_offset_neu_ms.xy();
 
     // initialise I terms from lean angles
-    _pid_vel_ne_cm.reset_filter();
-    _pid_vel_ne_cm.reset_I();
+    _pid_vel_ne_m.reset_filter();
+    _pid_vel_ne_m.reset_I();
 }
 
 // Returns true if the NE position controller has run in the last 5 control loop cycles.
@@ -712,7 +712,7 @@ void AC_PosControl::update_NE_controller()
     comb_vel_ne_ms += _disturb_vel_ne_ms;
 
     // Run velocity PID controller and scale result for control authority
-    Vector2f accel_target_ne_mss = _pid_vel_ne_cm.update_all(_vel_target_neu_ms.xy() * 100.0, comb_vel_ne_ms * 100.0, _dt_s, _limit_vector_neu.xy()) * 0.01;
+    Vector2f accel_target_ne_mss = _pid_vel_ne_m.update_all(_vel_target_neu_ms.xy() * 100.0, comb_vel_ne_ms * 100.0, _dt_s, _limit_vector_neu.xy()) * 0.01;
 
     // Acceleration Controller
     
@@ -867,8 +867,8 @@ void AC_PosControl::init_U_controller()
     _vel_desired_neu_ms.z = _vel_target_neu_ms.z - _vel_offset_neu_ms.z;
 
     // Reset I term of velocity PID
-    _pid_vel_u_cm.reset_filter();
-    _pid_vel_u_cm.set_integrator(0.0f);
+    _pid_vel_u_m.reset_filter();
+    _pid_vel_u_m.set_integrator(0.0f);
 
     _accel_target_neu_mss.z = constrain_float(get_measured_accel_U_mss(), -_accel_max_u_mss, _accel_max_u_mss);
     _accel_desired_neu_mss.z = _accel_target_neu_mss.z - (_accel_offset_neu_mss.z + _accel_terrain_u_mss);
@@ -897,7 +897,7 @@ void AC_PosControl::input_accel_U_m(float accel_mss)
     float jerk_max_u_msss = _jerk_max_u_msss * calculate_overspeed_gain();
 
     // adjust desired alt if motors have not hit their limits
-    update_pos_vel_accel(_pos_desired_neu_m.z, _vel_desired_neu_ms.z, _accel_desired_neu_mss.z, _dt_s, _limit_vector_neu.z, _p_pos_u_m.get_error(), _pid_vel_u_cm.get_error());
+    update_pos_vel_accel(_pos_desired_neu_m.z, _vel_desired_neu_ms.z, _accel_desired_neu_mss.z, _dt_s, _limit_vector_neu.z, _p_pos_u_m.get_error(), _pid_vel_u_m.get_error());
 
     shape_accel(accel_mss, _accel_desired_neu_mss.z, jerk_max_u_msss, _dt_s);
 }
@@ -913,7 +913,7 @@ void AC_PosControl::input_vel_accel_U_m(float &vel_u_ms, float accel_mss, bool l
     const float jerk_max_u_msss = _jerk_max_u_msss * overspeed_gain;
 
     // adjust desired alt if motors have not hit their limits
-    update_pos_vel_accel(_pos_desired_neu_m.z, _vel_desired_neu_ms.z, _accel_desired_neu_mss.z, _dt_s, _limit_vector_neu.z, _p_pos_u_m.get_error(), _pid_vel_u_cm.get_error());
+    update_pos_vel_accel(_pos_desired_neu_m.z, _vel_desired_neu_ms.z, _accel_desired_neu_mss.z, _dt_s, _limit_vector_neu.z, _p_pos_u_m.get_error(), _pid_vel_u_m.get_error());
 
     shape_vel_accel(vel_u_ms, accel_mss,
                     _vel_desired_neu_ms.z, _accel_desired_neu_mss.z,
@@ -972,7 +972,7 @@ void AC_PosControl::input_pos_vel_accel_U_m(float &pos_u_m, float &vel_u_ms, flo
     const float jerk_max_u_msss = _jerk_max_u_msss * overspeed_gain;
 
     // adjust desired altitude if motors have not hit their limits
-    update_pos_vel_accel(_pos_desired_neu_m.z, _vel_desired_neu_ms.z, _accel_desired_neu_mss.z, _dt_s, _limit_vector_neu.z, _p_pos_u_m.get_error(), _pid_vel_u_cm.get_error());
+    update_pos_vel_accel(_pos_desired_neu_m.z, _vel_desired_neu_ms.z, _accel_desired_neu_mss.z, _dt_s, _limit_vector_neu.z, _p_pos_u_m.get_error(), _pid_vel_u_m.get_error());
 
     shape_pos_vel_accel(pos_u_m, vel_u_ms, accel_mss,
                         _pos_desired_neu_m.z, _vel_desired_neu_ms.z, _accel_desired_neu_mss.z,
@@ -1013,7 +1013,7 @@ void AC_PosControl::update_offsets_U()
 
     // Advance current offset state using PID-derived feedback and vertical limits
     postype_t p_offset_u_m = _pos_offset_neu_m.z;
-    update_pos_vel_accel(p_offset_u_m, _vel_offset_neu_ms.z, _accel_offset_neu_mss.z, _dt_s, MIN(_limit_vector_neu.z, 0.0f), _p_pos_u_m.get_error(), _pid_vel_u_cm.get_error());
+    update_pos_vel_accel(p_offset_u_m, _vel_offset_neu_ms.z, _accel_offset_neu_mss.z, _dt_s, MIN(_limit_vector_neu.z, 0.0f), _p_pos_u_m.get_error(), _pid_vel_u_m.get_error());
     _pos_offset_neu_m.z = p_offset_u_m;
 
     // Shape offset trajectory (position/velocity/acceleration) using jerk-limited smoothing
@@ -1076,7 +1076,7 @@ void AC_PosControl::update_U_controller()
     // Velocity Controller
 
     // PID controller: convert velocity error to acceleration
-    _accel_target_neu_mss.z = _pid_vel_u_cm.update_all(_vel_target_neu_ms.z * 100.0, _vel_estimate_neu_ms.z * 100.0, _dt_s, _motors.limit.throttle_lower, _motors.limit.throttle_upper) * 0.01;
+    _accel_target_neu_mss.z = _pid_vel_u_m.update_all(_vel_target_neu_ms.z * 100.0, _vel_estimate_neu_ms.z * 100.0, _dt_s, _motors.limit.throttle_lower, _motors.limit.throttle_upper) * 0.01;
     _accel_target_neu_mss.z *= AP::ahrs().getControlScaleZ();
 
     // add feed forward component
@@ -1111,7 +1111,7 @@ void AC_PosControl::update_U_controller()
     // Check for vertical controller health
 
     // Update health indicator based on error magnitude vs configured speed range
-    float error_ratio = _pid_vel_u_cm.get_error() * 0.01 / _vel_max_down_ms;
+    float error_ratio = _pid_vel_u_m.get_error() * 0.01 / _vel_max_down_ms;
     _vel_u_control_ratio += _dt_s * 0.1f * (0.5 - error_ratio);
     _vel_u_control_ratio = constrain_float(_vel_u_control_ratio, 0.0f, 2.0f);
 
@@ -1450,10 +1450,10 @@ float AC_PosControl::get_throttle_with_vibration_override()
     // Allow integrator to compensate for velocity error only if not thrust-limited,
     // or if integrator is actively helping counteract velocity error direction.
     // ToDo: clear pid_info P, I and D terms for logging
-    if (!(_motors.limit.throttle_lower || _motors.limit.throttle_upper) || ((is_positive(_pid_accel_u_cm_to_kt.get_i()) && is_negative(_pid_vel_u_cm.get_error())) || (is_negative(_pid_accel_u_cm_to_kt.get_i()) && is_positive(_pid_vel_u_cm.get_error())))) {
+    if (!(_motors.limit.throttle_lower || _motors.limit.throttle_upper) || ((is_positive(_pid_accel_u_cm_to_kt.get_i()) && is_negative(_pid_vel_u_m.get_error())) || (is_negative(_pid_accel_u_cm_to_kt.get_i()) && is_positive(_pid_vel_u_m.get_error())))) {
         // Adjust integrator to help reduce velocity error.
         // Note: scale by velocity P-gain and an override-specific I gain.
-        _pid_accel_u_cm_to_kt.set_integrator(_pid_accel_u_cm_to_kt.get_i() + _dt_s * (thr_per_accel_u_mss / 100.0) * 1000.0 * _pid_vel_u_cm.get_error() * _pid_vel_u_cm.kP() * POSCONTROL_VIBE_COMP_I_GAIN);
+        _pid_accel_u_cm_to_kt.set_integrator(_pid_accel_u_cm_to_kt.get_i() + _dt_s * (thr_per_accel_u_mss / 100.0) * 1000.0 * _pid_vel_u_m.get_error() * _pid_vel_u_m.kP() * POSCONTROL_VIBE_COMP_I_GAIN);
     }
     // Final throttle = P term (feedforward) + scaled I term.
     return POSCONTROL_VIBE_COMP_P_GAIN * thr_per_accel_u_mss * _accel_target_neu_mss.z + _pid_accel_u_cm_to_kt.get_i() * 0.001;
@@ -1470,7 +1470,7 @@ void AC_PosControl::standby_NEU_reset()
     _pos_target_neu_m = _pos_estimate_neu_m;
 
     // Reset horizontal velocity controller_cm integrator and derivative filter
-    _pid_vel_ne_cm.reset_filter();
+    _pid_vel_ne_m.reset_filter();
 
     // Reset EKF XY position reset tracking for NE controller
     init_ekf_NE_reset();
@@ -1572,7 +1572,7 @@ void AC_PosControl::update_terrain()
 {
     // update position, velocity, acceleration offsets for this iteration
     postype_t pos_terrain_u_m = _pos_terrain_u_m;
-    update_pos_vel_accel(pos_terrain_u_m, _vel_terrain_u_ms, _accel_terrain_u_mss, _dt_s, MIN(_limit_vector_neu.z, 0.0f), _p_pos_u_m.get_error(), _pid_vel_u_cm.get_error());
+    update_pos_vel_accel(pos_terrain_u_m, _vel_terrain_u_ms, _accel_terrain_u_mss, _dt_s, MIN(_limit_vector_neu.z, 0.0f), _p_pos_u_m.get_error(), _pid_vel_u_m.get_error());
     _pos_terrain_u_m = pos_terrain_u_m;
 
     // input shape horizontal position, velocity and acceleration offsets
@@ -1686,7 +1686,7 @@ void AC_PosControl::handle_ekf_NE_reset()
         _pos_desired_neu_m.xy() = _pos_target_neu_m.xy() - _pos_offset_neu_m.xy();
 
         // Reconstruct velocity targets based on PID error and velocity estimate
-        _vel_target_neu_ms.xy() = _vel_estimate_neu_ms.xy() + _pid_vel_ne_cm.get_error() * 0.01;
+        _vel_target_neu_ms.xy() = _vel_estimate_neu_ms.xy() + _pid_vel_ne_m.get_error() * 0.01;
         _vel_desired_neu_ms.xy() = _vel_target_neu_ms.xy() - _vel_offset_neu_ms.xy();
 
         _ekf_ne_reset_ms = reset_ms;
@@ -1718,7 +1718,7 @@ void AC_PosControl::handle_ekf_U_reset()
         _pos_desired_neu_m.z = _pos_target_neu_m.z - (_pos_offset_neu_m.z + _pos_terrain_u_m);
 
         // Reconstruct vertical velocity targets from measured velocity + PID error
-        _vel_target_neu_ms.z = _vel_estimate_neu_ms.z + _pid_vel_u_cm.get_error() * 0.01;
+        _vel_target_neu_ms.z = _vel_estimate_neu_ms.z + _pid_vel_u_m.get_error() * 0.01;
         _vel_desired_neu_ms.z = _vel_target_neu_ms.z - (_vel_offset_neu_ms.z + _vel_terrain_u_ms);
 
         _ekf_u_reset_ms = reset_ms;

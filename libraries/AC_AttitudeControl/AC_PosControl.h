@@ -538,10 +538,10 @@ public:
     AC_P_1D& get_pos_U_p() { return _p_pos_u_m; }
 
     // Returns reference to the NE velocity PID controller.
-    AC_PID_2D& get_vel_NE_pid() { return _pid_vel_ne_cm; }
+    AC_PID_2D& get_vel_NE_pid() { return _pid_vel_ne_m; }
 
     // Returns reference to the U (vertical) velocity PID controller.
-    AC_PID_Basic& get_vel_U_pid() { return _pid_vel_u_cm; }
+    AC_PID_Basic& get_vel_U_pid() { return _pid_vel_u_m; }
 
     // Returns reference to the U acceleration PID controller.
     AC_PID& get_accel_U_pid() { return _pid_accel_u_cm_to_kt; }
@@ -690,10 +690,10 @@ protected:
     AP_Float        _lean_angle_max_deg;    // Maximum autopilot commanded angle (in degrees). Set to zero for Angle Max
     AP_Float        _shaping_jerk_ne_msss;  // Jerk limit of the ne kinematic path generation in m/s³ used to determine how quickly the aircraft varies the acceleration target
     AP_Float        _shaping_jerk_u_msss;   // Jerk limit of the u kinematic path generation in m/s³ used to determine how quickly the aircraft varies the acceleration target
-    AC_P_2D         _p_pos_ne_m;            // XY axis position controller to convert target distance (cm) to target velocity (cm/s)
-    AC_P_1D         _p_pos_u_m;             // Z axis position controller to convert target altitude (cm) to target climb rate (cm/s)
-    AC_PID_2D       _pid_vel_ne_cm;         // XY axis velocity controller to convert target velocity (cm/s) to target acceleration (cm/s²)
-    AC_PID_Basic    _pid_vel_u_cm;          // Z axis velocity controller to convert target climb rate (cm/s) to target acceleration (cm/s²)
+    AC_P_2D         _p_pos_ne_m;            // XY axis position controller to convert target distance (m) to target velocity (m/s)
+    AC_P_1D         _p_pos_u_m;             // Z axis position controller to convert target altitude (m) to target climb rate (m/s)
+    AC_PID_2D       _pid_vel_ne_m;          // XY axis velocity controller to convert target velocity (m/s) to target acceleration (m/s²)
+    AC_PID_Basic    _pid_vel_u_m;           // Z axis velocity controller to convert target climb rate (m/s) to target acceleration (m/s²)
     AC_PID          _pid_accel_u_cm_to_kt;  // Z axis acceleration controller to convert target acceleration (cm/s²) to throttle output (0 to 1000)
 
     // internal variables
